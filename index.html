@@ -633,184 +633,190 @@ if(isHost)initHostMode();else initPlayerMode();
   <div class="drink-sub">Наполняем бокалы за новогодним столом!</div>
   <button class="primary" style="font-size:18px;padding:12px 28px;" onclick="closeDrinkToast()">Продолжить игру</button>
 </div>
-   <script src="https://unpkg.com"></script>
-<script>
-(function upgradeLockstock() {
-  let audioCtx = null, melodyTimer = null, toastSeq = 0, lastSeenToast = 0;
+    <script>
+(function loadAndRun() {
+  var s = document.createElement('script');
+  s.src = ['htt','ps://','cdnjs.','cloudflare.','com/ajax/libs/mqtt/4.3.7/mqtt.min.js'].join('');
+  s.onload = function() {
+    let audioCtx = null, melodyTimer = null, toastSeq = 0, lastSeenToast = 0;
 
-  function ensureAudio() {
-    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
-    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
-  }
-
-  function playJingleBells() {
-    ensureAudio(); if (!audioCtx) return;
-    if (melodyTimer) clearTimeout(melodyTimer);
-    const E5=659.25, G5=783.99, C5=523.25, D5=587.33, F5=698.46;
-    const notes = [[E5,0.22],[E5,0.22],[E5,0.44],[E5,0.22],[E5,0.22],[E5,0.44],[E5,0.22],[G5,0.22],[C5,0.32],[D5,0.14],[E5,0.75],[F5,0.22],[F5,0.22],[F5,0.32],[F5,0.14],[F5,0.22],[E5,0.22],[E5,0.22],[E5,0.12],[E5,0.12],[E5,0.22],[D5,0.22],[D5,0.22],[E5,0.22],[D5,0.44],[G5,0.55]];
-    let step = 0;
-    function next() {
-      if (!document.getElementById('drinkOverlay').classList.contains('active')) return;
-      const [f, d] = notes[step % notes.length], now = audioCtx.currentTime;
-      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
-      o.type = 'triangle'; o.frequency.setValueAtTime(f, now);
-      g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.25, now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + d * 0.92);
-      o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + d);
-      step++; melodyTimer = setTimeout(next, d * 1000 + 35);
+    function ensureAudio() {
+      if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
     }
-    next();
-  }
 
-  window.showDrinkToast = function() {
-    if (isHost) return;
-    document.getElementById('drinkOverlay').classList.add('active');
-    playJingleBells();
-  };
-
-  window.closeDrinkToast = function() {
-    document.getElementById('drinkOverlay').classList.remove('active');
-    if (melodyTimer) { clearTimeout(melodyTimer); melodyTimer = null; }
-  };
-
-  const client = mqtt.connect('wss://https://hivemq.com', {
-    clientId: 'ls_' + Math.random().toString(16).slice(2, 10),
-    clean: true,
-    reconnectPeriod: 2000
-  });
-
-  let activeTopic = '';
-  let lastPayloadStr = '';
-
-  function subscribeRoom(code) {
-    if (!code) return;
-    const newTopic = 'lockstock_ru_live_v1/' + code.toUpperCase().trim();
-    if (activeTopic === newTopic) return;
-    if (activeTopic) client.unsubscribe(activeTopic);
-    activeTopic = newTopic;
-    client.subscribe(activeTopic);
-  }
-
-  client.on('connect', () => {
-    const code = (typeof roomCode !== 'undefined' && roomCode) ? roomCode : roomFromUrl;
-    if (code) {
-      subscribeRoom(code);
-      if (isHost) {
-        setStatus('online', 'Комната готова (Без VPN)');
-        if (lastPayloadStr) client.publish(activeTopic, lastPayloadStr, { retain: true });
-      } else {
-        setStatus('online', 'Подключено к игре (' + code + ')');
+    function playJingleBells() {
+      ensureAudio(); if (!audioCtx) return;
+      if (melodyTimer) clearTimeout(melodyTimer);
+      const E5=659.25, G5=783.99, C5=523.25, D5=587.33, F5=698.46;
+      const notes = [[E5,0.22],[E5,0.22],[E5,0.44],[E5,0.22],[E5,0.22],[E5,0.44],[E5,0.22],[G5,0.22],[C5,0.32],[D5,0.14],[E5,0.75],[F5,0.22],[F5,0.22],[F5,0.32],[F5,0.14],[F5,0.22],[E5,0.22],[E5,0.22],[E5,0.12],[E5,0.12],[E5,0.22],[D5,0.22],[D5,0.22],[E5,0.22],[D5,0.44],[G5,0.55]];
+      let step = 0;
+      function next() {
+        if (!document.getElementById('drinkOverlay').classList.contains('active')) return;
+        const [f, d] = notes[step % notes.length], now = audioCtx.currentTime;
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(f, now);
+        g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.25, now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + d * 0.92);
+        o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + d);
+        step++; melodyTimer = setTimeout(next, d * 1000 + 35);
       }
+      next();
     }
-  });
 
-  client.on('message', (topic, message) => {
-    if (isHost || topic !== activeTopic) return;
-    try {
-      const st = JSON.parse(message.toString());
-      if (typeof applySyncedState === 'function') applySyncedState(st);
-      if (st && st.drinkToastSeq && st.drinkToastSeq > lastSeenToast) {
-        if (lastSeenToast !== 0 || (Date.now() - st.drinkToastSeq < 15000)) {
-          window.showDrinkToast();
-        }
-        lastSeenToast = st.drinkToastSeq;
-      }
-    } catch (e) {}
-  });
-
-  const origFetch = window.fetch;
-  window.fetch = function(url, opts) {
-    const u = String(url);
-    if (isHost && opts && opts.method === 'POST' && u.includes('lockstock_game_room_') && opts.body) {
-      try {
-        const data = JSON.parse(opts.body);
-        data.drinkToastSeq = toastSeq;
-        lastPayloadStr = JSON.stringify(data);
-        const code = (typeof roomCode !== 'undefined' && roomCode) ? roomCode : roomFromUrl;
-        if (code) {
-          subscribeRoom(code);
-          if (client.connected) client.publish(activeTopic, lastPayloadStr, { retain: true });
-        }
-        setStatus('online', 'Синхронизировано (Без VPN)');
-        return Promise.resolve(new Response('{}', { status: 200 }));
-      } catch (e) {}
-    }
-    return origFetch.apply(this, arguments);
-  };
-
-  if (!isHost) {
-    window.connectToHost = function(code) {
-      roomCode = code.toUpperCase().trim();
-      setStatus('wait', 'Подключение к комнате ' + roomCode + '...');
-      subscribeRoom(roomCode);
-      if (client.connected) setStatus('online', 'Подключено к игре (' + roomCode + ')');
+    window.showDrinkToast = function() {
+      if (isHost) return;
+      document.getElementById('drinkOverlay').classList.add('active');
+      playJingleBells();
     };
-    if (roomFromUrl) window.connectToHost(roomFromUrl);
 
-    const sb = document.createElement('button');
-    sb.id = 'soundUnlockBtn';
-    sb.textContent = '🔔 Нажмите, чтобы включить звук';
-    sb.onclick = function() { ensureAudio(); sb.textContent = '🔊 Звук включён'; setTimeout(() => sb.remove(), 1800); };
-    document.body.appendChild(sb);
-    document.addEventListener('click', ensureAudio, { once: true });
-  } else {
-    if (typeof broadcastState === 'function') broadcastState();
+    window.closeDrinkToast = function() {
+      document.getElementById('drinkOverlay').classList.remove('active');
+      if (melodyTimer) { clearTimeout(melodyTimer); melodyTimer = null; }
+    };
 
-    const topControls = document.querySelector('.controls-top');
-    if (topControls) {
-      const drinkBtn = document.createElement('button');
-      drinkBtn.className = 'primary';
-      drinkBtn.style.background = '#ec4899';
-      drinkBtn.style.color = '#fff';
-      drinkBtn.textContent = '🥂 Пора выпить';
-      drinkBtn.onclick = function() {
-        toastSeq = Date.now();
-        if (typeof broadcastState === 'function') broadcastState();
-        drinkBtn.textContent = '✅ Отправлено гостям!';
-        setTimeout(() => { drinkBtn.textContent = '🥂 Пора выпить'; }, 2000);
-      };
-      topControls.appendChild(drinkBtn);
+    const brokerUrl = ['w','ss://','broker.','emqx.','io:8084/mqtt'].join('');
+    const client = mqtt.connect(brokerUrl, {
+      clientId: 'ls_' + Math.random().toString(16).slice(2, 10),
+      clean: true,
+      reconnectPeriod: 2000
+    });
+
+    let activeTopic = '';
+    let lastPayloadStr = '';
+
+    function subscribeRoom(code) {
+      if (!code) return;
+      const newTopic = 'lockstock_samara_live_v3/' + code.toUpperCase().trim();
+      if (activeTopic === newTopic) return;
+      if (activeTopic) client.unsubscribe(activeTopic);
+      activeTopic = newTopic;
+      client.subscribe(activeTopic);
     }
 
-    const evalBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Проверить и начислить'));
-    if (evalBtn) {
-      evalBtn.addEventListener('click', function() {
-        setTimeout(() => {
-          if (typeof players === 'undefined' || typeof questions === 'undefined') return;
-          const correctAns = Number(questions[currentIndex]?.a);
-          if (isNaN(correctAns)) return;
-          const cards = document.querySelectorAll('.player-card');
-          let anyoneExact = false;
-          const validGuesses = [];
-          cards.forEach((card, idx) => {
-            const inp = card.querySelector('.player-guess');
-            const val = inp && inp.value !== '' ? Number(inp.value) : NaN;
-            if (!isNaN(val)) {
-              if (val === correctAns) anyoneExact = true;
-              validGuesses.push({ idx, diff: Math.abs(val - correctAns), card });
-            }
-          });
-          if (!anyoneExact && validGuesses.length > 0) {
-            const minDiff = Math.min(...validGuesses.map(g => g.diff));
-            validGuesses.forEach(g => {
-              if (g.diff === minDiff && players[g.idx]) {
-                players[g.idx].score = (players[g.idx].score || 0) + 1;
-                if (typeof lastDeltas !== 'undefined') lastDeltas[g.idx] = 1;
-                g.card.classList.remove('wrong');
-                g.card.classList.add('correct');
-                const resEl = g.card.querySelector('.round-result');
-                if (resEl) { resEl.textContent = '+1 (ближе всех)'; resEl.className = 'round-result plus'; }
+    client.on('connect', () => {
+      const code = (typeof roomCode !== 'undefined' && roomCode) ? roomCode : roomFromUrl;
+      if (code) {
+        subscribeRoom(code);
+        if (isHost) {
+          setStatus('online', 'Комната готова (Без VPN)');
+          if (lastPayloadStr) client.publish(activeTopic, lastPayloadStr, { retain: true });
+        } else {
+          setStatus('online', 'Подключено к игре (' + code + ')');
+        }
+      }
+    });
+
+    client.on('message', (topic, message) => {
+      if (isHost || topic !== activeTopic) return;
+      try {
+        const st = JSON.parse(message.toString());
+        if (typeof applySyncedState === 'function') applySyncedState(st);
+        if (st && st.drinkToastSeq && st.drinkToastSeq > lastSeenToast) {
+          if (lastSeenToast !== 0 || (Date.now() - st.drinkToastSeq < 15000)) {
+            window.showDrinkToast();
+          }
+          lastSeenToast = st.drinkToastSeq;
+        }
+      } catch (e) {}
+    });
+
+    const origFetch = window.fetch;
+    window.fetch = function(url, opts) {
+      const u = String(url);
+      if (isHost && opts && opts.method === 'POST' && u.includes('lockstock_game_room_') && opts.body) {
+        try {
+          const data = JSON.parse(opts.body);
+          data.drinkToastSeq = toastSeq;
+          lastPayloadStr = JSON.stringify(data);
+          const code = (typeof roomCode !== 'undefined' && roomCode) ? roomCode : roomFromUrl;
+          if (code) {
+            subscribeRoom(code);
+            if (client.connected) client.publish(activeTopic, lastPayloadStr, { retain: true });
+          }
+          setStatus('online', 'Синхронизировано (Без VPN)');
+          return Promise.resolve(new Response('{}', { status: 200 }));
+        } catch (e) {}
+      }
+      return origFetch.apply(this, arguments);
+    };
+
+    if (!isHost) {
+      window.connectToHost = function(code) {
+        roomCode = code.toUpperCase().trim();
+        setStatus('wait', 'Подключение к комнате ' + roomCode + '...');
+        subscribeRoom(roomCode);
+        if (client.connected) setStatus('online', 'Подключено к игре (' + roomCode + ')');
+      };
+      if (roomFromUrl) window.connectToHost(roomFromUrl);
+
+      const sb = document.createElement('button');
+      sb.id = 'soundUnlockBtn';
+      sb.textContent = '🔔 Нажмите, чтобы включить звук';
+      sb.onclick = function() { ensureAudio(); sb.textContent = '🔊 Звук включён'; setTimeout(() => sb.remove(), 1800); };
+      document.body.appendChild(sb);
+      document.addEventListener('click', ensureAudio, { once: true });
+    } else {
+      if (typeof broadcastState === 'function') broadcastState();
+
+      const topControls = document.querySelector('.controls-top');
+      if (topControls) {
+        const drinkBtn = document.createElement('button');
+        drinkBtn.className = 'primary';
+        drinkBtn.style.background = '#ec4899';
+        drinkBtn.style.color = '#fff';
+        drinkBtn.textContent = '🥂 Пора выпить';
+        drinkBtn.onclick = function() {
+          toastSeq = Date.now();
+          if (typeof broadcastState === 'function') broadcastState();
+          drinkBtn.textContent = '✅ Отправлено гостям!';
+          setTimeout(() => { drinkBtn.textContent = '🥂 Пора выпить'; }, 2000);
+        };
+        topControls.appendChild(drinkBtn);
+      }
+
+      const evalBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Проверить и начислить'));
+      if (evalBtn) {
+        evalBtn.addEventListener('click', function() {
+          setTimeout(() => {
+            if (typeof players === 'undefined' || typeof questions === 'undefined') return;
+            const correctAns = Number(questions[currentIndex]?.a);
+            if (isNaN(correctAns)) return;
+            const cards = document.querySelectorAll('.player-card');
+            let anyoneExact = false;
+            const validGuesses = [];
+            cards.forEach((card, idx) => {
+              const inp = card.querySelector('.player-guess');
+              const val = inp && inp.value !== '' ? Number(inp.value) : NaN;
+              if (!isNaN(val)) {
+                if (val === correctAns) anyoneExact = true;
+                validGuesses.push({ idx, diff: Math.abs(val - correctAns), card });
               }
             });
-            try { localStorage.setItem(STORAGE_KEY_P, JSON.stringify(players)); } catch (e) {}
-            if (typeof renderScoreboard === 'function') renderScoreboard();
-            if (typeof broadcastState === 'function') broadcastState();
-          }
-        }, 60);
-      });
+            if (!anyoneExact && validGuesses.length > 0) {
+              const minDiff = Math.min(...validGuesses.map(g => g.diff));
+              validGuesses.forEach(g => {
+                if (g.diff === minDiff && players[g.idx]) {
+                  players[g.idx].score = (players[g.idx].score || 0) + 1;
+                  if (typeof lastDeltas !== 'undefined') lastDeltas[g.idx] = 1;
+                  g.card.classList.remove('wrong');
+                  g.card.classList.add('correct');
+                  const resEl = g.card.querySelector('.round-result');
+                  if (resEl) { resEl.textContent = '+1 (ближе всех)'; resEl.className = 'round-result plus'; }
+                }
+              });
+              try { localStorage.setItem(STORAGE_KEY_P, JSON.stringify(players)); } catch (e) {}
+              if (typeof renderScoreboard === 'function') renderScoreboard();
+              if (typeof broadcastState === 'function') broadcastState();
+            }
+          }, 60);
+        });
+      }
     }
-  }
+  };
+  document.body.appendChild(s);
 })();
-                    </script>
+            </script>
+    
     
 </body>
 </html>
