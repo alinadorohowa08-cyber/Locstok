@@ -590,297 +590,129 @@ function updateScreenVisibility(plist){
 
 if(isHost)initHostMode();else initPlayerMode();
 </script>
-<style>
+    <style>
   @media (min-width: 768px) {
-    .main-container.player-mode {
-      display: flex !important;
-      flex-direction: column !important;
-      align-items: center !important;
-      justify-content: center !important;
-      max-width: 96vw !important;
-      width: 96vw !important;
-      margin: 0 auto !important;
-      padding-bottom: 130px !important;
-    }
-    .main-container.player-mode .board {
-      width: 100% !important;
-      max-width: 1150px !important;
-      margin: 0 auto !important;
-      padding: 36px 44px !important;
-      gap: 24px !important;
-    }
-    .main-container.player-mode .question-box {
-      font-size: 38px !important;
-      line-height: 1.35 !important;
-      text-align: center !important;
-      padding: 28px 32px !important;
-    }
-    .main-container.player-mode .hint-box {
-      font-size: 26px !important;
-      line-height: 1.4 !important;
-      padding: 20px 26px !important;
-    }
-    .main-container.player-mode .hint-title {
-      font-size: 16px !important;
-      margin-bottom: 8px !important;
-    }
-    .main-container.player-mode .sidebar {
-      position: fixed !important;
-      bottom: 16px !important;
-      right: 16px !important;
-      width: 250px !important;
-      z-index: 100 !important;
-      margin: 0 !important;
-    }
-    .main-container.player-mode .sidebar .panel {
-      padding: 12px 14px !important;
-      border-radius: 12px !important;
-      background: rgba(21, 26, 36, 0.94) !important;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important;
-    }
-    .main-container.player-mode .sidebar h3 {
-      font-size: 11px !important;
-      margin-bottom: 8px !important;
-    }
-    .main-container.player-mode .sidebar .scoreboard-row {
-      padding: 6px 10px !important;
-      margin-bottom: 5px !important;
-      font-size: 13px !important;
-    }
-    .main-container.player-mode .sidebar .sb-rank {
-      width: 20px !important;
-      height: 20px !important;
-      font-size: 11px !important;
-    }
-    .main-container.player-mode .sidebar .sb-score {
-      font-size: 14px !important;
-    }
+    .main-container.player-mode { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; max-width: 96vw !important; width: 96vw !important; margin: 0 auto !important; padding-bottom: 130px !important; }
+    .main-container.player-mode .board { width: 100% !important; max-width: 1150px !important; margin: 0 auto !important; padding: 36px 44px !important; gap: 24px !important; }
+    .main-container.player-mode .question-box { font-size: 38px !important; line-height: 1.35 !important; text-align: center !important; padding: 28px 32px !important; }
+    .main-container.player-mode .hint-box { font-size: 26px !important; line-height: 1.4 !important; padding: 20px 26px !important; }
+    .main-container.player-mode .hint-title { font-size: 16px !important; margin-bottom: 8px !important; }
+    .main-container.player-mode .sidebar { position: fixed !important; bottom: 16px !important; right: 16px !important; width: 250px !important; z-index: 100 !important; margin: 0 !important; }
+    .main-container.player-mode .sidebar .panel { padding: 12px 14px !important; border-radius: 12px !important; background: rgba(21, 26, 36, 0.94) !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5) !important; }
+    .main-container.player-mode .sidebar h3 { font-size: 11px !important; margin-bottom: 8px !important; }
+    .main-container.player-mode .sidebar .scoreboard-row { padding: 6px 10px !important; margin-bottom: 5px !important; font-size: 13px !important; }
+    .main-container.player-mode .sidebar .sb-rank { width: 20px !important; height: 20px !important; font-size: 11px !important; }
+    .main-container.player-mode .sidebar .sb-score { font-size: 14px !important; }
   }
-
-  #drinkOverlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(11, 14, 20, 0.92);
-    backdrop-filter: blur(8px);
-    z-index: 99999;
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-    animation: fadeIn 0.35s ease;
-  }
-  #drinkOverlay.active {
-    display: flex;
-  }
-  .glasses-anim {
-    font-size: 110px;
-    line-height: 1.1;
-    margin-bottom: 20px;
-    animation: clinkGlasses 0.8s infinite alternate ease-in-out;
-  }
-  @keyframes clinkGlasses {
-    0% { transform: scale(0.95) rotate(-6deg); }
-    100% { transform: scale(1.12) rotate(6deg); }
-  }
-  .drink-title {
-    font-size: clamp(36px, 7vw, 76px);
-    font-weight: 900;
-    color: #f59e0b;
-    text-transform: uppercase;
-    letter-spacing: 3px;
-    text-shadow: 0 0 30px rgba(245, 158, 11, 0.65);
-    margin-bottom: 14px;
-  }
-  .drink-sub {
-    font-size: clamp(18px, 3vw, 28px);
-    color: #f3f4f6;
-    margin-bottom: 32px;
-  }
-  #soundUnlockBtn {
-    position: fixed;
-    bottom: 16px;
-    left: 16px;
-    z-index: 900;
-    background: rgba(245, 158, 11, 0.2);
-    border: 1px solid #f59e0b;
-    color: #f59e0b;
-    font-size: 12px;
-    padding: 8px 12px;
-    border-radius: 10px;
-  }
+  #drinkOverlay { position: fixed; inset: 0; background: radial-gradient(circle at center, rgba(28, 35, 51, 0.96) 0%, rgba(11, 14, 20, 0.98) 100%); backdrop-filter: blur(10px); z-index: 99999; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  #drinkOverlay.active { display: flex; }
+  .champagne-art { width: 240px; height: 240px; margin-bottom: 12px; animation: clinkAnim 0.9s infinite alternate ease-in-out; filter: drop-shadow(0 0 28px rgba(245, 158, 11, 0.55)); }
+  @keyframes clinkAnim { 0% { transform: scale(0.95) rotate(-4deg); } 100% { transform: scale(1.08) rotate(4deg); } }
+  .drink-title { font-size: clamp(40px, 7.5vw, 82px); font-weight: 900; color: #f59e0b; text-transform: uppercase; letter-spacing: 3px; text-shadow: 0 0 35px rgba(245, 158, 11, 0.7); margin-bottom: 12px; }
+  .drink-sub { font-size: clamp(20px, 3vw, 30px); color: #f3f4f6; margin-bottom: 30px; }
+  #soundUnlockBtn { position: fixed; bottom: 16px; left: 16px; z-index: 900; background: #f59e0b; border: none; color: #000; font-weight: 800; font-size: 13px; padding: 10px 16px; border-radius: 10px; }
 </style>
-
 <div id="drinkOverlay">
-  <div class="glasses-anim">🥂🍾🥂</div>
+  <svg class="champagne-art" viewBox="0 0 260 260" fill="none">
+    <circle cx="130" cy="36" r="5" fill="#fde047"/><circle cx="105" cy="48" r="3.5" fill="#f59e0b"/><circle cx="155" cy="48" r="3.5" fill="#f59e0b"/>
+    <path d="M130 14L133 24L143 27L133 30L130 40L127 30L117 27L127 24L130 14Z" fill="#fde047"/>
+    <g transform="rotate(-14 105 140)">
+      <path d="M80 65H122L116 128C115 141 107 148 101 148C95 148 87 141 86 128L80 65Z" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="3.5"/>
+      <path d="M83 92H119L116 128C115 139 107 145 101 145C95 145 87 139 86 128L83 92Z" fill="#f59e0b"/>
+      <line x1="101" y1="148" x2="101" y2="205" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="101" cy="207" rx="22" ry="6" fill="rgba(255,255,255,0.25)" stroke="#f8fafc" stroke-width="3"/>
+    </g>
+    <g transform="rotate(14 155 140)">
+      <path d="M138 65H180L174 128C173 141 165 148 159 148C153 148 145 141 144 128L138 65Z" fill="rgba(255,255,255,0.14)" stroke="#f8fafc" stroke-width="3.5"/>
+      <path d="M141 92H177L174 128C173 139 165 145 159 145C153 145 145 139 144 128L141 92Z" fill="#f59e0b"/>
+      <line x1="159" y1="148" x2="159" y2="205" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="159" cy="207" rx="22" ry="6" fill="rgba(255,255,255,0.25)" stroke="#f8fafc" stroke-width="3"/>
+    </g>
+  </svg>
   <div class="drink-title">ПОРА ВЫПИТЬ!</div>
-  <div class="drink-sub">Наполняем бокалы за новогодним столом! ✨</div>
+  <div class="drink-sub">Наполняем бокалы за новогодним столом!</div>
   <button class="primary" style="font-size:18px;padding:12px 28px;" onclick="closeDrinkToast()">Продолжить игру</button>
 </div>
-
-<script>
+   <script>
 (function enhanceLockstock() {
-  let audioCtx = null;
-  let melodyTimer = null;
-
+  let audioCtx = null, melodyTimer = null;
   function ensureAudio() {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (AC) audioCtx = new AC();
-    }
-    if (audioCtx && audioCtx.state === 'suspended') {
-      audioCtx.resume();
-    }
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
   }
-
   function playJingleBells() {
-    ensureAudio();
-    if (!audioCtx) return;
-    stopJingleBells();
-
+    ensureAudio(); if (!audioCtx) return; stopJingleBells();
     const E5=659.25, G5=783.99, C5=523.25, D5=587.33, F5=698.46;
-    const notes = [
-      [E5,0.22],[E5,0.22],[E5,0.44],
-      [E5,0.22],[E5,0.22],[E5,0.44],
-      [E5,0.22],[G5,0.22],[C5,0.32],[D5,0.14],[E5,0.75],
-      [F5,0.22],[F5,0.22],[F5,0.32],[F5,0.14],
-      [F5,0.22],[E5,0.22],[E5,0.22],[E5,0.12],[E5,0.12],
-      [E5,0.22],[D5,0.22],[D5,0.22],[E5,0.22],[D5,0.44],[G5,0.55]
-    ];
-
+    const notes = [[E5,0.22],[E5,0.22],[E5,0.44],[E5,0.22],[E5,0.22],[E5,0.44],[E5,0.22],[G5,0.22],[C5,0.32],[D5,0.14],[E5,0.75],[F5,0.22],[F5,0.22],[F5,0.32],[F5,0.14],[F5,0.22],[E5,0.22],[E5,0.22],[E5,0.12],[E5,0.12],[E5,0.22],[D5,0.22],[D5,0.22],[E5,0.22],[D5,0.44],[G5,0.55]];
     let step = 0;
     function playNext() {
       if (!document.getElementById('drinkOverlay').classList.contains('active')) return;
-      const [freq, dur] = notes[step % notes.length];
-      const now = audioCtx.currentTime;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.001, now);
-      gain.gain.exponentialRampToValueAtTime(0.22, now + 0.03);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.92);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + dur);
-      step++;
-      melodyTimer = setTimeout(playNext, dur * 1000 + 35);
+      const [freq, dur] = notes[step % notes.length], now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+      osc.type = 'triangle'; osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now); gain.gain.exponentialRampToValueAtTime(0.25, now + 0.03); gain.gain.exponentialRampToValueAtTime(0.001, now + dur * 0.92);
+      osc.connect(gain); gain.connect(audioCtx.destination); osc.start(now); osc.stop(now + dur);
+      step++; melodyTimer = setTimeout(playNext, dur * 1000 + 35);
     }
     playNext();
   }
-
-  function stopJingleBells() {
-    if (melodyTimer) {
-      clearTimeout(melodyTimer);
-      melodyTimer = null;
-    }
+  function stopJingleBells() { if (melodyTimer) { clearTimeout(melodyTimer); melodyTimer = null; } }
+  window.showDrinkToast = function() { if (isHost) return; document.getElementById('drinkOverlay').classList.add('active'); playJingleBells(); };
+  window.closeDrinkToast = function() { document.getElementById('drinkOverlay').classList.remove('active'); stopJingleBells(); };
+  function getActiveRoom() {
+    if (typeof roomCode !== 'undefined' && roomCode) return roomCode.toUpperCase().trim();
+    const p = new URLSearchParams(window.location.search).get('room');
+    if (p) return p.toUpperCase().trim();
+    const el = document.querySelector('.room-code-box');
+    return (el && el.textContent.trim().length >= 4) ? el.textContent.trim().toUpperCase() : '';
   }
-
-  window.showDrinkToast = function() {
-    document.getElementById('drinkOverlay').classList.add('active');
-    playJingleBells();
-  };
-
-  window.closeDrinkToast = function() {
-    document.getElementById('drinkOverlay').classList.remove('active');
-    stopJingleBells();
-  };
-
   if (!isHost) {
-    const sb = document.createElement('button');
-    sb.id = 'soundUnlockBtn';
-    sb.textContent = '🔔 Включить звук';
-    sb.onclick = function() {
-      ensureAudio();
-      sb.textContent = '🔊 Звук активен';
-      setTimeout(() => sb.remove(), 2000);
-    };
-    document.body.appendChild(sb);
-    document.addEventListener('click', ensureAudio, { once: true });
-  }
-
-  if (isHost) {
-    const topControls = document.querySelector('.controls-top');
-    if (topControls) {
-      const drinkBtn = document.createElement('button');
-      drinkBtn.className = 'primary';
-      drinkBtn.style.background = '#ec4899';
-      drinkBtn.style.color = '#fff';
-      drinkBtn.textContent = '🥂 Пора выпить';
-      drinkBtn.onclick = async function() {
-        window.showDrinkToast();
-        if (typeof roomCode !== 'undefined' && roomCode) {
-          try {
-            await fetch(`${RELAY_BASE}/${getTopicName(roomCode)}_toast`, {
-              method: 'POST',
-              body: JSON.stringify({ ts: Date.now() })
-            });
-          } catch (e) {}
-        }
-      };
-      topControls.appendChild(drinkBtn);
-    }
-  } else {
-    let lastToastTs = 0;
+    const sb = document.createElement('button'); sb.id = 'soundUnlockBtn'; sb.textContent = '🔔 Включить звук';
+    sb.onclick = function() { ensureAudio(); sb.textContent = '🔊 Звук включён'; setTimeout(() => sb.remove(), 2000); };
+    document.body.appendChild(sb); document.addEventListener('click', ensureAudio, { once: true });
+    let lastToastTs = Date.now() - 3000;
     setInterval(async () => {
-      if (typeof roomCode === 'undefined' || !roomCode) return;
+      const rc = getActiveRoom(); if (!rc) return;
       try {
-        const res = await fetch(`${RELAY_BASE}/${getTopicName(roomCode)}_toast/json?poll=1&since=10s`);
-        const text = await res.text();
-        const lines = text.trim().split('\n');
+        const res = await fetch(RELAY_BASE + '/' + getTopicName(rc) + '_toast/json?poll=1&since=15s');
+        const lines = (await res.text()).trim().split(String.fromCharCode(10));
         for (const line of lines) {
           if (!line) continue;
           const msg = JSON.parse(line);
-          if (msg.message) {
-            const payload = JSON.parse(msg.message);
-            if (payload.ts && payload.ts > lastToastTs) {
-              lastToastTs = payload.ts;
-              window.showDrinkToast();
-            }
-          }
+          if (msg.message) { const pl = JSON.parse(msg.message); if (pl.ts && pl.ts > lastToastTs) { lastToastTs = pl.ts; window.showDrinkToast(); } }
         }
       } catch (e) {}
-    }, 2000);
-  }
-
-  if (isHost) {
-    const buttons = Array.from(document.querySelectorAll('button'));
-    const evalBtn = buttons.find(b => b.textContent.includes('Проверить и начислить'));
+    }, 1500);
+  } else {
+    const topControls = document.querySelector('.controls-top');
+    if (topControls) {
+      const drinkBtn = document.createElement('button'); drinkBtn.className = 'primary'; drinkBtn.style.background = '#ec4899'; drinkBtn.style.color = '#fff'; drinkBtn.textContent = '🥂 Пора выпить';
+      drinkBtn.onclick = async function() {
+        const rc = getActiveRoom(); if (!rc) return;
+        try { await fetch(RELAY_BASE + '/' + getTopicName(rc) + '_toast', { method: 'POST', body: JSON.stringify({ ts: Date.now() }) }); drinkBtn.textContent = '✅ Отправлено гостям!'; setTimeout(() => { drinkBtn.textContent = '🥂 Пора выпить'; }, 2000); } catch (e) {}
+      };
+      topControls.appendChild(drinkBtn);
+    }
+    const evalBtn = Array.from(document.querySelectorAll('button')).find(b => b.textContent.includes('Проверить и начислить'));
     if (evalBtn) {
       evalBtn.addEventListener('click', function() {
         setTimeout(() => {
           if (typeof players === 'undefined' || typeof questions === 'undefined') return;
-          const correctAns = Number(questions[currentIndex]?.a);
-          if (isNaN(correctAns)) return;
-
-          const cards = document.querySelectorAll('.player-card');
-          let anyoneExact = false;
-          const validGuesses = [];
-
+          const correctAns = Number(questions[currentIndex]?.a); if (isNaN(correctAns)) return;
+          const cards = document.querySelectorAll('.player-card'); let anyoneExact = false; const validGuesses = [];
           cards.forEach((card, idx) => {
-            const inp = card.querySelector('.player-guess');
-            const val = inp && inp.value !== '' ? Number(inp.value) : NaN;
-            if (!isNaN(val)) {
-              if (val === correctAns) anyoneExact = true;
-              validGuesses.push({ idx, diff: Math.abs(val - correctAns), card });
-            }
+            const inp = card.querySelector('.player-guess'), val = inp && inp.value !== '' ? Number(inp.value) : NaN;
+            if (!isNaN(val)) { if (val === correctAns) anyoneExact = true; validGuesses.push({ idx, diff: Math.abs(val - correctAns), card }); }
           });
-
           if (!anyoneExact && validGuesses.length > 0) {
             const minDiff = Math.min(...validGuesses.map(g => g.diff));
             validGuesses.forEach(g => {
               if (g.diff === minDiff && players[g.idx]) {
                 players[g.idx].score = (players[g.idx].score || 0) + 1;
                 if (typeof lastDeltas !== 'undefined') lastDeltas[g.idx] = 1;
-                g.card.classList.remove('wrong');
-                g.card.classList.add('correct');
+                g.card.classList.remove('wrong'); g.card.classList.add('correct');
                 const resEl = g.card.querySelector('.round-result');
-                if (resEl) {
-                  resEl.textContent = '+1 (ближе всех)';
-                  resEl.className = 'round-result plus';
-                }
+                if (resEl) { resEl.textContent = '+1 (ближе всех)'; resEl.className = 'round-result plus'; }
               }
             });
             try { localStorage.setItem(STORAGE_KEY_P, JSON.stringify(players)); } catch (e) {}
@@ -892,7 +724,7 @@ if(isHost)initHostMode();else initPlayerMode();
     }
   }
 })();
-</script>
+   </script>
     
 </body>
 </html>
