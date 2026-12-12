@@ -633,8 +633,9 @@ if(isHost)initHostMode();else initPlayerMode();
   <div class="drink-sub">Наполняем бокалы за новогодним столом!</div>
   <button class="primary" style="font-size:18px;padding:12px 28px;" onclick="closeDrinkToast()">Продолжить игру</button>
 </div>
-   <script>
-(function enhanceLockstock() {
+   <script src="https://unpkg.com"></script>
+<script>
+(function upgradeLockstock() {
   let audioCtx = null, melodyTimer = null, toastSeq = 0, lastSeenToast = 0;
 
   function ensureAudio() {
@@ -671,36 +672,80 @@ if(isHost)initHostMode();else initPlayerMode();
     if (melodyTimer) { clearTimeout(melodyTimer); melodyTimer = null; }
   };
 
-  // 1. Встраиваем метку тоста в родную отправку состояния ведущего
-  const origFetch = window.fetch;
-  window.fetch = function(url, opts) {
-    if (isHost && opts && opts.method === 'POST' && String(url).includes('lockstock_game_room_') && opts.body) {
-      try {
-        const data = JSON.parse(opts.body);
-        if (data.type === 'SYNC_STATE' || data.players) {
-          data.drinkToastSeq = toastSeq;
-          opts = Object.assign({}, opts, { body: JSON.stringify(data) });
-        }
-      } catch (e) {}
-    }
-    return origFetch.apply(this, arguments);
-  };
+  const client = mqtt.connect('wss://https://hivemq.com', {
+    clientId: 'ls_' + Math.random().toString(16).slice(2, 10),
+    clean: true,
+    reconnectPeriod: 2000
+  });
 
-  // 2. Перехватываем родную функцию обновления экрана гостей applySyncedState
-  if (!isHost && typeof window.applySyncedState === 'function') {
-    const origApply = window.applySyncedState;
-    window.applySyncedState = function(st) {
-      origApply.apply(this, arguments);
+  let activeTopic = '';
+  let lastPayloadStr = '';
+
+  function subscribeRoom(code) {
+    if (!code) return;
+    const newTopic = 'lockstock_ru_live_v1/' + code.toUpperCase().trim();
+    if (activeTopic === newTopic) return;
+    if (activeTopic) client.unsubscribe(activeTopic);
+    activeTopic = newTopic;
+    client.subscribe(activeTopic);
+  }
+
+  client.on('connect', () => {
+    const code = (typeof roomCode !== 'undefined' && roomCode) ? roomCode : roomFromUrl;
+    if (code) {
+      subscribeRoom(code);
+      if (isHost) {
+        setStatus('online', 'Комната готова (Без VPN)');
+        if (lastPayloadStr) client.publish(activeTopic, lastPayloadStr, { retain: true });
+      } else {
+        setStatus('online', 'Подключено к игре (' + code + ')');
+      }
+    }
+  });
+
+  client.on('message', (topic, message) => {
+    if (isHost || topic !== activeTopic) return;
+    try {
+      const st = JSON.parse(message.toString());
+      if (typeof applySyncedState === 'function') applySyncedState(st);
       if (st && st.drinkToastSeq && st.drinkToastSeq > lastSeenToast) {
         if (lastSeenToast !== 0 || (Date.now() - st.drinkToastSeq < 15000)) {
           window.showDrinkToast();
         }
         lastSeenToast = st.drinkToastSeq;
       }
-    };
-  }
+    } catch (e) {}
+  });
+
+  const origFetch = window.fetch;
+  window.fetch = function(url, opts) {
+    const u = String(url);
+    if (isHost && opts && opts.method === 'POST' && u.includes('lockstock_game_room_') && opts.body) {
+      try {
+        const data = JSON.parse(opts.body);
+        data.drinkToastSeq = toastSeq;
+        lastPayloadStr = JSON.stringify(data);
+        const code = (typeof roomCode !== 'undefined' && roomCode) ? roomCode : roomFromUrl;
+        if (code) {
+          subscribeRoom(code);
+          if (client.connected) client.publish(activeTopic, lastPayloadStr, { retain: true });
+        }
+        setStatus('online', 'Синхронизировано (Без VPN)');
+        return Promise.resolve(new Response('{}', { status: 200 }));
+      } catch (e) {}
+    }
+    return origFetch.apply(this, arguments);
+  };
 
   if (!isHost) {
+    window.connectToHost = function(code) {
+      roomCode = code.toUpperCase().trim();
+      setStatus('wait', 'Подключение к комнате ' + roomCode + '...');
+      subscribeRoom(roomCode);
+      if (client.connected) setStatus('online', 'Подключено к игре (' + roomCode + ')');
+    };
+    if (roomFromUrl) window.connectToHost(roomFromUrl);
+
     const sb = document.createElement('button');
     sb.id = 'soundUnlockBtn';
     sb.textContent = '🔔 Нажмите, чтобы включить звук';
@@ -708,6 +753,8 @@ if(isHost)initHostMode();else initPlayerMode();
     document.body.appendChild(sb);
     document.addEventListener('click', ensureAudio, { once: true });
   } else {
+    if (typeof broadcastState === 'function') broadcastState();
+
     const topControls = document.querySelector('.controls-top');
     if (topControls) {
       const drinkBtn = document.createElement('button');
@@ -717,7 +764,7 @@ if(isHost)initHostMode();else initPlayerMode();
       drinkBtn.textContent = '🥂 Пора выпить';
       drinkBtn.onclick = function() {
         toastSeq = Date.now();
-        if (typeof pushState === 'function') pushState();
+        if (typeof broadcastState === 'function') broadcastState();
         drinkBtn.textContent = '✅ Отправлено гостям!';
         setTimeout(() => { drinkBtn.textContent = '🥂 Пора выпить'; }, 2000);
       };
@@ -756,15 +803,14 @@ if(isHost)initHostMode();else initPlayerMode();
             });
             try { localStorage.setItem(STORAGE_KEY_P, JSON.stringify(players)); } catch (e) {}
             if (typeof renderScoreboard === 'function') renderScoreboard();
-            if (typeof pushState === 'function') pushState();
+            if (typeof broadcastState === 'function') broadcastState();
           }
         }, 60);
       });
     }
   }
 })();
-   </script>
-    
+                    </script>
     
 </body>
 </html>
